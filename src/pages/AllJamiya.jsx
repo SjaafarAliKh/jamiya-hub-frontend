@@ -20,6 +20,7 @@ function AllJamiya() {
       {jamiyas.map((oneJamiya) => (
         <div key={oneJamiya._id}>
           <h2>{oneJamiya.name}</h2>
+          <Link to={`/jamiyas/${oneJamiya._id}`}> see more </Link>
         </div>
       ))}
     </div>
