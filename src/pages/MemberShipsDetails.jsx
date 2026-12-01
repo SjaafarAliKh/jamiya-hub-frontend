@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router"
 import { useState, useEffect } from "react"
-import { getMembershipById , deleteMembership } from "../services/allJamiyaService"
+import { getMembershipById, deleteMembership } from "../services/MemberShipService"
 import { useAuth } from "../context/AuthContext"
 
 
@@ -11,7 +11,6 @@ function MemberShipsDetails() {
     useEffect(() => {
         async function loadMembership() {
             const response = await getMembershipById(membershipId)
-            console.log(response)
             setMembership(response)
         }
         loadMembership()
@@ -20,15 +19,19 @@ function MemberShipsDetails() {
         await deleteMembership(membershipId)
         navigate('/memberships')
     }
-  return (
-    <div>
-      <h1>Membership Details</h1>
-      <p>role: {membership.role}</p>
-    <p>contributionAmount: {membership.contributionAmount}</p>
-    <p>frequency: {membership.frequency}</p>
-        
-    </div>
-  )
+    return (
+        <div>
+            <h1>Membership Details</h1>
+            {membership ? 
+            <div>
+            <p>jamiya: {membership.jamiya.name}</p>
+            <p>role: {membership.role}</p>
+            <p>contributionAmount: {membership.status}</p>
+            <p>frequency: {membership.payoutPosition}</p>
+            <p>status: {membership.status}</p> </div>: null}
+
+        </div>
+    )
 }
 
 export default MemberShipsDetails
