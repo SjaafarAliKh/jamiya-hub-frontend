@@ -10,7 +10,6 @@ function JamiyaDetails() {
   useEffect(() => {
     async function loadJamiya() {
       const response = await getJamiyaById(jamiyaId)
-      console.log(response)
       setJamiya(response)
     }
 
@@ -33,12 +32,12 @@ function JamiyaDetails() {
           <p>startDate:{jamiya.startDate}</p>
           <p>maxMembers:{jamiya.maxMembers}</p>
           <p>status:{jamiya.status}</p>
-          <p>by organizer:{jamiya.organizer.username}</p>
+          <p>by organizer:{jamiya.organizer.fullName}</p>
         </>
       ) : (
         <p>Loading jamiya details...</p>
       )}
-      :null
+    
     </div>
   )
 }
