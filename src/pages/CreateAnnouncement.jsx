@@ -44,6 +44,7 @@ function CreateAnnouncement() {
   return (
     <div>
       <h1>Create Announcement</h1>
+      
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="title">Title:</label>

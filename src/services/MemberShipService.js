@@ -17,7 +17,7 @@ export async function getMembershipById (MemberShipId) {
 }
 
 export async function updateMembership (MemberShipId , MemberShipBody ){
-    const response = await api.put(`/memberships/${MemberShipId , MemberShipBody}`)
+    const response = await api.put(`/memberships/${MemberShipId}` , MemberShipBody)
 }
 
 export async function deleteMembership(MemberShipId){

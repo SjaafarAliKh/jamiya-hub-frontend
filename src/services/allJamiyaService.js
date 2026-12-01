@@ -17,7 +17,7 @@ export async function getJamiyaById (JamiyaId) {
 
 
 export async function updateJamiya (JamiyaId , JamiyaBody ){
-    const response = await api.put(`/jamiyas/${JamiyaId , JamiyaBody }`)
+    const response = await api.put(`/jamiyas/${JamiyaId}` , JamiyaBody )
     return response.data
 }
 

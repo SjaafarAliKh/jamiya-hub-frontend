@@ -17,6 +17,5 @@ export async function getAnnouncement (jamiyaId){
 }
 
 export async function deleteAnnouncement (jamiyaId, announcementId) {
-    const response = await api.delete(`/jamiyas/${jamiyaId}/announcements/${announcementId}`)
-    return response.data
+    const response = await api.delete(`announcements/jamiyas/${jamiyaId}/announcements/${announcementId}`)
 }
