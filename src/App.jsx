@@ -9,6 +9,8 @@ import AllJamiya from "./pages/AllJamiya" ;
 import JamiyaDetails from "./pages/JamiyaDetails" ;
 import CreateJamiya from "./pages/CreateJamiya" ;
 import AllMemberShip from "./pages/AllMemberShip" ;
+import MemberShipsDetails from "./pages/MemberShipsDetails" ;
+import CreateMemberShip from "./pages/CreateMemberShip" ;
 function App() {
   return (
     <div>
@@ -22,6 +24,9 @@ function App() {
         <Route path ="/jamiyas/:jamiyaId" element={<JamiyaDetails/>} />
         <Route path ="/jamiyas/create" element={<CreateJamiya/>} />
         <Route path ="/memberships" element={<AllMemberShip/>} />
+        <Route path ="/memberships/create" element={<CreateMemberShip/>} />
+
+        <Route path ="/memberships/:membershipId" element={<MemberShipsDetails/>} />
       </Routes>
     </div>
   );
