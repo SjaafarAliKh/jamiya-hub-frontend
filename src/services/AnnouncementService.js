@@ -1,7 +1,7 @@
 import api from "./api";
 
 export async function createAnnouncement( jamiyaId, announcementBody){
-    const response = await api.post(`/jamiyas/${jamiyaId}/announcements` , announcementBody)
+    const response = await api.post(`announcements/jamiyas/${jamiyaId}/announcements` , announcementBody)
     return response.data
 }
 
