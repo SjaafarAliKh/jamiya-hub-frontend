@@ -6,6 +6,8 @@ function Navbar() {
   return (
     <nav>
       <Link to='/'>Homepage</Link> 
+      <Link to="/jamiyas">All Jamiyas</Link>
+      <Link to="/jamiyas/create">Create Jamiya</Link>
       {user 
       ? 
       (<>
