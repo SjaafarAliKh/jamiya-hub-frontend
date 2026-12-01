@@ -12,7 +12,7 @@ export async function getAnnouncement (jamiyaId){
 
 
  export async function updateAnnouncement (jamiyaId, announcementId , announcementBody ){
-    const response = await api.put(`/jamiyas/${jamiyaId}/announcements/${announcementId}` , announcementBody)
+    const response = await api.put(`announcements/jamiyas/${jamiyaId}/announcements/${announcementId}` , announcementBody)
     return response.data
 }
 
