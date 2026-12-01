@@ -8,6 +8,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AllJamiya from "./pages/AllJamiya" ;
 import JamiyaDetails from "./pages/JamiyaDetails" ;
 import CreateJamiya from "./pages/CreateJamiya" ;
+import AllMemberShip from "./pages/AllMemberShip" ;
 function App() {
   return (
     <div>
@@ -20,6 +21,7 @@ function App() {
         <Route path ="/jamiyas" element={<AllJamiya/>}/>
         <Route path ="/jamiyas/:jamiyaId" element={<JamiyaDetails/>} />
         <Route path ="/jamiyas/create" element={<CreateJamiya/>} />
+        <Route path ="/memberships" element={<AllMemberShip/>} />
       </Routes>
     </div>
   );

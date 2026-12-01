@@ -6,8 +6,8 @@ export async function createMembership(MemberShipBody){
 }
 
 
-export async function getAllMemberships (MemberShipBody){
-  const response = await api.get('/memberships' , MemberShipBody )
+export async function getAllMemberships (){
+  const response = await api.get('/memberships' )
   return response.data 
 }
 
