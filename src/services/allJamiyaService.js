@@ -5,9 +5,16 @@ export async function createJamiya(JamiyaBody){
     return response.data
 }
 
-export async function getJamiyas (JamiyaBody){
-    const response = await api.get('/jamiyas' , JamiyaBody)
+// All Jamiyas: draft jamiyas available to join
+export async function getJamiyas (){
+    const response = await api.get('/jamiyas')
     return response.data 
+}
+
+// My Jamiyas: jamiyas where the user is an active member
+export async function getMyJamiyas() {
+    const response = await api.get('/jamiyas/my')
+    return response.data
 }
 
 export async function getJamiyaById (JamiyaId) {
