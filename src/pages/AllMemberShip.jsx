@@ -1,27 +1,36 @@
-import { useState, useEffect , useNavigate } from "react"
-import { Link } from "react-router"
+import { useState, useEffect } from "react"
+import { Link, useNavigate, useParams } from "react-router"
 import { getAllMemberships , deleteMembership } from "../services/MemberShipService"
 import { useAuth } from "../context/AuthContext"
 function AllMemberShip() {
-    const [memberships, setMemberShips] = useState([null])
+    const [memberships, setMemberShips] = useState([])
     const { membershipId } = useParams()
     const navigate = useNavigate()
     const { user } = useAuth()
     async function loadMemberShips() {
+        try{
         const response = await getAllMemberships()
         console.log(response)
         setMemberShips(response)
+
+        }catch(err){
+            console.log(err.response.data.message)
+        }
     }
     useEffect(() => {
         loadMemberShips()
     }, [])
 
 
-    async function handleDeleteMembership() {
-    await deleteMembership(membershipId)
-    navigate('/memberships')
-  }
-    return (
+    async function handleDeleteMembership(membershipId) {
+        try{
+        await deleteMembership(membershipId)
+        loadMemberShips()
+        }catch(err){
+            console.log(err.response.data.message)
+        }
+        }
+            return (
         <div>
          <h1>all memberships</h1>
          <Link to={`/memberships/create`}>Add Membership</Link>
@@ -31,7 +40,7 @@ function AllMemberShip() {
          <Link to={`/memberships/${oneMemberShip._id}`}>see more</Link>
           <Link to={`/memberships/${oneMemberShip._id}/edit`}>Edit</Link>
         <Link to={`/memberships/${oneMemberShip._id}`}> see more </Link>
-            <button onClick={handleDeleteMembership}>Delete</button>
+            <button onClick={()=>{handleDeleteMembership(oneMemberShip._id)}}>set inactive</button>
          </div>
          )):null}
         </div>
