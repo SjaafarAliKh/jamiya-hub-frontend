@@ -5,7 +5,6 @@ export async function createMembership(MemberShipBody){
   return response.data 
 }
 
-
 export async function getAllMemberships (){
   const response = await api.get('/memberships' )
   return response.data 
