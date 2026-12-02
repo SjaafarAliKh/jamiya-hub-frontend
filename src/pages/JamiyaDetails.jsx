@@ -1,12 +1,19 @@
-import { useParams, Link, useNavigate } from "react-router"
-import { useState, useEffect } from "react"
-import { getJamiyaById, deleteJamiya } from "../services/allJamiyaService"
-import { useAuth } from "../context/AuthContext"
+import { useParams, Link, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
+
+import { getJamiyaById, deleteJamiya } from "../services/allJamiyaService";
+import { createJoinRequest } from "../services/JoinRequestService";
+import { useAuth } from "../context/AuthContext";
+
 function JamiyaDetails() {
   const [jamiya, setJamiya] = useState(null)
-  const { jamiyaId } = useParams()
-  const navigate = useNavigate()
-  const { user } = useAuth()
+  const [requestLoading, setRequestLoading] = useState(false);
+  const [requestMessage, setRequestMessage] = useState("");
+  const [requestError, setRequestError] = useState("");  
+
+  const { jamiyaId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     async function loadJamiya() {
@@ -55,4 +62,4 @@ function JamiyaDetails() {
   )
 }
 
-export default JamiyaDetails
+export default JamiyaDetails;
