@@ -7,12 +7,15 @@ function Signup() {
   const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     username: "",
+    fullName: "",
+    phone: "",
     password: "",
     passwordConf: "",
+
   });
   const [ submitting, setSubmitting ] = useState(false)
 
-  const { username, password, passwordConf } = formData;
+  const { username, fullName, phone, password, passwordConf } = formData;
 
   function handleChange(event){
     setError("");
@@ -49,6 +52,29 @@ function Signup() {
             id="username"
             value={username}
             name="username"
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="fullName">Full Name:</label>
+          <input
+            type="text"
+            id="fullName"
+            value={fullName}
+            name="fullName"
+            onChange={handleChange}
+            required
+          />
+          
+        </div>
+        <div>
+          <label htmlFor="phone">Phone:</label>
+          <input
+            type="tel"
+            id="phone"
+            value={phone}
+            name="phone"
             onChange={handleChange}
             required
           />
