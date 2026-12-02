@@ -15,7 +15,6 @@ import UpdateJamiya from "./pages/UpdateJamiya";
 import MyJamiyas from "./pages/MyJamiyas";
 
 import MemberShipsDetails from "./pages/MemberShipsDetails";
-import CreateMemberShip from "./pages/CreateMemberShip";
 import Updatemembership from "./pages/UpdateMemberShip";
 
 import AllAnnouncements from "./pages/AllAnnouncments";
@@ -42,7 +41,6 @@ function App() {
         <Route path="/my-jamiyas" element={<ProtectedRoute><MyJamiyas /></ProtectedRoute>} />
 
         {/* Memberships */}
-        <Route path="/memberships/create" element={<CreateMemberShip />} />
         <Route path="/memberships/:membershipId" element={<MemberShipsDetails />} />
         <Route path="/memberships/:membershipId/edit" element={<Updatemembership />} />
 
