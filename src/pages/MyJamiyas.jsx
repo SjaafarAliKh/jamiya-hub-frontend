@@ -1,121 +1,111 @@
+import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
-import { getAllMemberships } from "../services/MemberShipService";
 
-function MyJamiyas() {
-    const [memberships, setMemberShips] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [errorMessage, setErrorMessage] = useState("")
+import { getJamiyaById, deleteJamiya } from "../services/allJamiyaService";
+import { createJoinRequest } from "../services/JoinRequestService";
+import { useAuth } from "../context/AuthContext";
 
 
-    async function loadMemberShips() {
-        try {
-            const response = await getAllMemberships()
-            setMemberShips(response)
+function JamiyaDetails() {
+    const [jamiya, setJamiya] = useState(null);
+    const [requestLoading, setRequestLoading] = useState(false);
+    const [requestMessage, setRequestMessage] = useState("");
+    const [requestError, setRequestError] = useState("");
 
-        } catch (err) {
-            console.log(err);
-            setErrorMessage(
-                err.response?.data?.message ||
-                err.response?.data?.error ||
-                "Failed to load Jamiyas."
-            );
-        } finally {
-            setLoading(false);
-        }
+    const { jamiyaId } = useParams();
+    const navigate = useNavigate();
+    const { user } = useAuth();
+
+    
+    async function loadJamiya() {
+        const response = await getJamiyaById(jamiyaId);
+        setJamiya(response);
     }
 
     useEffect(() => {
-        loadMemberShips()
-    }, [])
+        loadJamiya();
+    }, [jamiyaId]);
 
-
-    if (loading) {
-        return <p>Loading your Jamiyas...</p>;
+    async function handleDeleteJamiya() {
+        await deleteJamiya(jamiyaId);
+        navigate("/jamiyas");
     }
 
-    if (errorMessage) {
-        return <p>{errorMessage}</p>;
-    }
+    async function handleJoinRequest() {
+        try {
+            setRequestLoading(true);
+            setRequestMessage("");
+            setRequestError("");
 
+            await createJoinRequest(jamiyaId);
+
+            setRequestMessage("Join request submitted successfully.");
+        } catch (error) {
+            setRequestError(
+                error.response?.data?.message || "Failed to submit join request."
+            );
+        } finally {
+            setRequestLoading(false);
+        }
+    }
 
     return (
         <div>
-            <h1>My Jamiyas</h1>
+            <h1>Jamiya Details</h1>
 
-            <p>
-                Here you can view all Jamiyas you belong to.
-            </p>
+            {jamiya ? (
+                <>
+                    <p>description: {jamiya.description}</p>
+                    <p>contributionAmount: {jamiya.contributionAmount}</p>
+                    <p>frequency: {jamiya.frequency}</p>
+                    <p>startDate: {jamiya.startDate}</p>
+                    <p>maxMembers: {jamiya.maxMembers}</p>
+                    <p>status: {jamiya.status}</p>
+                    <p>by organizer: {jamiya.organizer.fullName}</p>
 
-            {memberships.length > 0 ? (
-                memberships.map((oneMemberShip) => {
-                    const jamiya = oneMemberShip.jamiya;
+                    <div>
+                        <Link to={`/jamiyas/${jamiyaId}/announcements`}>
+                            Announcements
+                        </Link>
 
-                    if (!jamiya) {
-                        return null;
-                    }
+                        <Link to="/memberships">Memberships</Link>
 
-                    return (
-                        <div key={oneMemberShip._id}>
-                            <h2>{jamiya.name}</h2>
+                        {user && user._id === jamiya.organizer._id ? (
+                            <>
+                                <Link to={`/jamiyas/${jamiyaId}/edit`}>
+                                    Edit Jamiya
+                                </Link>
 
-                            <p>
-                                Role: {
-                                    oneMemberShip.role === "organizer"
-                                        ? "Organizer"
-                                        : "Member"
-                                }
-                            </p>
+                                <Link to={`/jamiyas/${jamiyaId}/members`}>
+                                    Manage Members
+                                </Link>
 
-                            <p>
-                                Status: {
-                                    oneMemberShip.status === "active"
-                                        ? "Active"
-                                        : "Inactive"
-                                }
-                            </p>
+                                <button onClick={handleDeleteJamiya}>
+                                    Delete Jamiya
+                                </button>
+                            </>
+                        ) : (
+                            user && jamiya.status === "draft" && (
+                                <button
+                                    onClick={handleJoinRequest}
+                                    disabled={requestLoading}
+                                >
+                                    {requestLoading ? "Submitting..." : "Request to Join"}
+                                </button>
+                            )
+                        )}
 
-                            <p>
-                                Contribution Amount: {jamiya.contributionAmount}
-                            </p>
+                        <Link to="/jamiyas">Back to Jamiyas</Link>
+                    </div>
 
-                            <p>
-                                Frequency: {jamiya.frequency}
-                            </p>
-
-                            <p>
-                                Payout Position: {
-                                    oneMemberShip.payoutPosition ?? "Not assigned"
-                                }
-                            </p>
-
-                            <Link to={`/jamiyas/${jamiya._id}`}>
-                                View Details
-                            </Link>
-
-                            {oneMemberShip.role === "organizer" &&
-                                oneMemberShip.status === "active" ? (
-                                <p>
-                                    <Link to={`/jamiyas/${jamiya._id}/members`}>
-                                        Manage Members
-                                    </Link>
-                                </p>
-                            ) : null}
-
-                            <hr />
-                        </div>
-                    );
-                })
+                    {requestMessage && <p>{requestMessage}</p>}
+                    {requestError && <p>{requestError}</p>}
+                </>
             ) : (
-                <div>
-                    <p>You have not joined any Jamiya yet.</p>
-                    <Link to="/jamiyas">Explore Jamiyas</Link>
-                </div>
+                <p>Loading jamiya details...</p>
             )}
-
-            <Link to="/jamiyas">Explore All Jamiyas</Link>
         </div>
-    )
+    );
 }
 
-export default MyJamiyas;
+export default JamiyaDetails;
