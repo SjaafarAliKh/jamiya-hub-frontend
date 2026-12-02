@@ -16,6 +16,7 @@ import MyJamiyas from "./pages/MyJamiyas";
 
 import MemberShipsDetails from "./pages/MemberShipsDetails";
 import Updatemembership from "./pages/UpdateMemberShip";
+import ManageJamiyaMembers from "./pages/ManageJamiyaMembers";
 
 import AllAnnouncements from "./pages/AllAnnouncments";
 import CreateAnnouncement from "./pages/CreateAnnouncement"
@@ -44,11 +45,13 @@ function App() {
         <Route path="/memberships/:membershipId" element={<MemberShipsDetails />} />
         <Route path="/memberships/:membershipId/edit" element={<Updatemembership />} />
 
+        {/* Manage Jamiya Members (Organizer only) */}
+        <Route path="/jamiyas/:jamiyaId/members" element={<ProtectedRoute><ManageJamiyaMembers /></ProtectedRoute>} />
+
         {/* Announcements */}
         <Route path="/jamiyas/:jamiyaId/announcements" element={<AllAnnouncements />} />
         <Route path="/jamiyas/:jamiyaId/announcements/create" element={<CreateAnnouncement />} />
         <Route path="/jamiyas/:jamiyaId/announcements/:announcementId/edit" element={<UpdateAnnouncement />} />
-
       </Routes>
     </div>
   );
