@@ -5,7 +5,11 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
 import { getJamiyaById } from "../services/allJamiyaService";
-import { getJamiyaMemberships } from "../services/MemberShipService";
+import {
+  getJamiyaMemberships,
+  updateMembership,
+  deleteMembership
+} from "../services/MemberShipService";
 
 import {
   getJamiyaJoinRequests,
@@ -17,6 +21,7 @@ function ManageJamiyaMembers() {
   const [jamiya, setJamiya] = useState(null);
   const [memberships, setMemberships] = useState([]);
   const [joinRequests, setJoinRequests] = useState([]);
+  const [payoutPositions, setPayoutPositions] = useState({});
 
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -34,7 +39,17 @@ function ManageJamiyaMembers() {
   // Load all Jamiya memberships
   async function loadMemberships() {
     const response = await getJamiyaMemberships(jamiyaId);
+
     setMemberships(response);
+
+    // Store each member's current payout position
+    const positions = {};
+
+    response.forEach((membership) => {
+      positions[membership._id] = membership.payoutPosition || "";
+    });
+
+    setPayoutPositions(positions);
   }
 
   // Load all join requests
@@ -107,6 +122,90 @@ function ManageJamiyaMembers() {
     }
   }
 
+  // Update a member's payout position
+  async function handleUpdatePosition(membershipId) {
+    try {
+      const payoutPosition = Number(payoutPositions[membershipId]);
+
+      if (!Number.isInteger(payoutPosition) || payoutPosition < 1) {
+        setError("Payout position must be a positive integer.");
+        return;
+      }
+
+      setActionLoading(true);
+      setError("");
+
+      await updateMembership(membershipId, {
+        payoutPosition: payoutPosition
+      });
+
+      await loadMemberships();
+
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Failed to update payout position."
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+
+  // Deactivate a member
+  async function handleDeactivate(membershipId) {
+    const confirmed = window.confirm(
+      "Are you sure you want to deactivate this member?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionLoading(true);
+      setError("");
+
+      await deleteMembership(membershipId);
+
+      await loadMemberships();
+
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Failed to deactivate member."
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+
+  // Reactivate an inactive member
+  async function handleActivate(membershipId) {
+    const payoutPosition = Number(payoutPositions[membershipId]);
+
+    if (!Number.isInteger(payoutPosition) || payoutPosition < 1) {
+      setError("Please enter a valid payout position.");
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      setError("");
+
+      await updateMembership(membershipId, {
+        status: "active",
+        payoutPosition: payoutPosition
+      });
+
+      await loadMemberships();
+
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Failed to activate member."
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
   if (loading) {
     return <p>Loading Jamiya members...</p>;
   }
@@ -142,7 +241,14 @@ function ManageJamiyaMembers() {
         (membership) => membership.status === "active"
       ).length}</p>
 
+      {jamiya.status !== "draft" && (
+        <p>
+          Membership management is locked because this Jamiya has started.
+        </p>
+      )}
+
       {error && <p>{error}</p>}
+
 
       <hr />
 
@@ -159,6 +265,7 @@ function ManageJamiyaMembers() {
                 <th>Role</th>
                 <th>Payout Position</th>
                 <th>Status</th>
+                {jamiya.status === "draft" && <th>Actions</th>}
               </tr>
             </thead>
 
@@ -168,8 +275,67 @@ function ManageJamiyaMembers() {
                   <td>{membership.user.fullName}</td>
                   <td>{membership.user.username}</td>
                   <td>{membership.role}</td>
-                  <td>{membership.payoutPosition || "Not assigned"}</td>
+
+                  <td>
+                    {jamiya.status === "draft" &&
+                      membership.role !== "organizer" ? (
+                      <input
+                        type="number"
+                        min="1"
+                        value={payoutPositions[membership._id] ?? ""}
+                        onChange={(event) =>
+                          setPayoutPositions({
+                            ...payoutPositions,
+                            [membership._id]: event.target.value
+                          })
+                        }
+                        disabled={actionLoading}
+                      />
+                    ) : (
+                      membership.payoutPosition || "Not assigned"
+                    )}
+                  </td>
+
                   <td>{membership.status}</td>
+
+                  {jamiya.status === "draft" && (
+                    <td>
+                      {membership.role !== "organizer" && (
+                        <>
+                          {membership.status === "active" ? (
+                            <>
+                              <button
+                                onClick={() =>
+                                  handleUpdatePosition(membership._id)
+                                }
+                                disabled={actionLoading}
+                              >
+                                Save Position
+                              </button>
+
+                              <button
+                                onClick={() =>
+                                  handleDeactivate(membership._id)
+                                }
+                                disabled={actionLoading}
+                              >
+                                Deactivate
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              onClick={() =>
+                                handleActivate(membership._id)
+                              }
+                              disabled={actionLoading}
+                            >
+                              Activate
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
