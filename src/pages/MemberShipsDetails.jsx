@@ -27,6 +27,7 @@ function MemberShipsDetails() {
             <p>jamiya: {membership.jamiya.name}</p>
             <p>role: {membership.role}</p>
             <p>contributionAmount: {membership.status}</p>
+            <p>phone: {membership.phone}</p>
             <p>frequency: {membership.payoutPosition}</p>
             <p>status: {membership.status}</p> </div>: null}
 
