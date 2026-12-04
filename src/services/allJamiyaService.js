@@ -1,33 +1,36 @@
 import api from "./api";
 
-export async function createJamiya(JamiyaBody){
-    const response = await api.post('/jamiyas' , JamiyaBody)
+export async function createJamiya(JamiyaBody) {
+    const response = await api.post('/jamiyas', JamiyaBody)
     return response.data
 }
 
-// All Jamiyas: draft jamiyas available to join
-export async function getJamiyas (){
+export async function getJamiyas() {
     const response = await api.get('/jamiyas')
-    return response.data 
+    return response.data
 }
 
-// My Jamiyas: jamiyas where the user is an active member
 export async function getMyJamiyas() {
     const response = await api.get('/jamiyas/my')
     return response.data
 }
 
-export async function getJamiyaById (JamiyaId) {
+export async function getJamiyaById(JamiyaId) {
     const response = await api.get(`/jamiyas/${JamiyaId}`)
-     return response.data 
-}
-
-
-export async function updateJamiya (JamiyaId , JamiyaBody ){
-    const response = await api.put(`/jamiyas/${JamiyaId}` , JamiyaBody )
     return response.data
 }
 
-export async function deleteJamiya (JamiyaId) {
+export async function getJamiyaByInviteCode(code) {
+    const response = await api.get(`/jamiyas/by-invite/${code}`)
+    return response.data
+}
+
+export async function updateJamiya(JamiyaId, JamiyaBody) {
+    const response = await api.put(`/jamiyas/${JamiyaId}`, JamiyaBody)
+    return response.data
+}
+
+export async function deleteJamiya(JamiyaId) {
     const response = await api.delete(`/jamiyas/${JamiyaId}`)
+    return response.data;
 }
