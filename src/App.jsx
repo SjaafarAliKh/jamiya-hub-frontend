@@ -1,3 +1,4 @@
+import './App.css';
 import { Route, Routes } from "react-router";
 
 import Navbar from "./components/Navbar";
@@ -17,6 +18,10 @@ import MyJamiyas from "./pages/MyJamiyas";
 import MemberShipsDetails from "./pages/MemberShipsDetails";
 import Updatemembership from "./pages/UpdateMemberShip";
 import ManageJamiyaMembers from "./pages/ManageJamiyaMembers";
+import Memberships from "./pages/Memberships";
+
+import Cycles from "./pages/Cycles";
+import CycleDetails from "./pages/CycleDetails";
 
 import AllAnnouncements from "./pages/AllAnnouncments";
 import CreateAnnouncement from "./pages/CreateAnnouncement"
@@ -32,26 +37,33 @@ function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
+
+        {/* Protected Routes */}
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
 
         {/* Jamiyas */}
-        <Route path="/jamiyas" element={<AllJamiya />} />
-        <Route path="/jamiyas/create" element={<CreateJamiya />} />
-        <Route path="/jamiyas/:jamiyaId" element={<JamiyaDetails />} />
-        <Route path="/jamiyas/:jamiyaId/edit" element={<UpdateJamiya />} />
+        <Route path="/jamiyas" element={<ProtectedRoute><AllJamiya /></ProtectedRoute>} />
+        <Route path="/jamiyas/create" element={<ProtectedRoute><CreateJamiya /></ProtectedRoute>} />
+        <Route path="/jamiyas/:jamiyaId" element={<ProtectedRoute><JamiyaDetails /></ProtectedRoute>} />
+        <Route path="/jamiyas/:jamiyaId/edit" element={<ProtectedRoute><UpdateJamiya /></ProtectedRoute>} />
         <Route path="/my-jamiyas" element={<ProtectedRoute><MyJamiyas /></ProtectedRoute>} />
 
         {/* Memberships */}
-        <Route path="/memberships/:membershipId" element={<MemberShipsDetails />} />
-        <Route path="/memberships/:membershipId/edit" element={<Updatemembership />} />
+        <Route path="/memberships/:membershipId" element={<ProtectedRoute><MemberShipsDetails /></ProtectedRoute>} />
+        <Route path="/memberships/:membershipId/edit" element={<ProtectedRoute><Updatemembership /></ProtectedRoute>} />
+        <Route path="/memberships" element={<ProtectedRoute><Memberships /></ProtectedRoute>} />
+
+        {/* Cycles */}
+        <Route path="/jamiyas/:jamiyaId/cycles" element={<ProtectedRoute><Cycles /></ProtectedRoute>} />
+        <Route path="/cycles/:cycleId" element={<ProtectedRoute><CycleDetails /></ProtectedRoute>} />
 
         {/* Manage Jamiya Members (Organizer only) */}
         <Route path="/jamiyas/:jamiyaId/members" element={<ProtectedRoute><ManageJamiyaMembers /></ProtectedRoute>} />
 
         {/* Announcements */}
-        <Route path="/jamiyas/:jamiyaId/announcements" element={<AllAnnouncements />} />
-        <Route path="/jamiyas/:jamiyaId/announcements/create" element={<CreateAnnouncement />} />
-        <Route path="/jamiyas/:jamiyaId/announcements/:announcementId/edit" element={<UpdateAnnouncement />} />
+        <Route path="/jamiyas/:jamiyaId/announcements" element={<ProtectedRoute><AllAnnouncements /></ProtectedRoute>} />
+        <Route path="/jamiyas/:jamiyaId/announcements/create" element={<ProtectedRoute><CreateAnnouncement /></ProtectedRoute>} />
+        <Route path="/jamiyas/:jamiyaId/announcements/:announcementId/edit" element={<ProtectedRoute><UpdateAnnouncement /></ProtectedRoute>} />
       </Routes>
     </div>
   );
