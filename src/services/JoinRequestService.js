@@ -1,4 +1,3 @@
-
 import api from "./api";
 
 // Submit a join request
