@@ -368,8 +368,67 @@ tr:hover td {
 }
 
 /* ==========================================================================
-   10. RESPONSIVE
+   10. DARK MODE OVERRIDES (Darker & More Elegant)
    ========================================================================== */
+[data-theme="dark"] {
+  --navy: #e6edf3;       /* Off-white for headings */
+  --blue: #58a6ff;       /* Brighter blue for links */
+  --blue-dark: #79c0ff;
+  --light-blue: #21262d; /* Darker blue-gray for hover states */
+  --muted: #8b949e;      /* Muted text */
+  --text: #c9d1d9;       /* Main text color */
+  --border: #30363d;     /* Dark borders */
+  --bg: #0d1117;         /* Deep black background (like GitHub) */
+  --surface: #161b22;    /* Dark gray for cards */
+  --danger: #f85149;
+  --success: #3fb950;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .navbar-links a {
+  color: #c9d1d9;
+}
+
+[data-theme="dark"] .navbar-links a:hover {
+  background-color: #21262d;
+  color: #ffffff;
+}
+
+/* Error & Success Alerts for Dark Mode */
+[data-theme="dark"] .error {
+  background: rgba(248, 81, 73, 0.15); /* Transparent red */
+  color: #ff7b72;
+  border-color: rgba(248, 81, 73, 0.4);
+}
+
+[data-theme="dark"] .success {
+  background: rgba(63, 185, 80, 0.15); /* Transparent green */
+  color: #56d364;
+  border-color: rgba(63, 185, 80, 0.4);
+}
+
+/* Form inputs in dark mode (slightly darker than cards) */
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background: #0d1117;
+  border-color: #30363d;
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: #58a6ff;
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Mobile Optimization)
+   ========================================================================== */
+
+/* Tablet & Small Laptops */
 @media (max-width: 850px) {
   .navbar {
     flex-direction: column;
@@ -384,62 +443,79 @@ tr:hover td {
   }
 }
 
+/* Mobile Phones */
 @media (max-width: 768px) {
+  /* Reduce global padding and margins */
   .page-container {
-    width: 92%;
-    margin: 25px auto;
+    width: 95%;
+    margin: 20px auto;
   }
 
-  .page-title {
-    font-size: 25px;
-  }
-
-  .card {
-    padding: 18px;
-  }
-
-  th, td {
-    padding: 11px;
-  }
-}
-
-/* ==========================================================================
-   11. DARK MODE OVERRIDES (Placed at the end for specificity)
-   ========================================================================== */
-[data-theme="dark"] {
-  --navy: #f8fafc;
-  --blue: #3b82f6;
-  --blue-dark: #60a5fa;
-  --light-blue: #1e293b;
-  --muted: #94a3b8;
-  --text: #e2e8f0;
-  --border: #334155;
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --danger: #f87171;
-  --success: #34d399;
+  /* Smaller Typography */
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.1rem; }
   
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  .hero-section {
+    padding: 2rem 1rem;
+  }
+  
+  .hero-section h1 {
+    font-size: 2rem;
+  }
+
+  /* Stack buttons vertically */
+  .hero-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Forms */
+  form {
+    padding: 1rem;
+  }
+  
+  input, select, textarea {
+    padding: 10px;
+    font-size: 16px; /* Prevents iOS zoom on focus */
+  }
+
+  /* Cards in a single column */
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tables: Make them scrollable horizontally */
+  .data-table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 600px; /* Forces scroll if screen is too small */
+  }
+  
+  th, td {
+    padding: 10px;
+    font-size: 0.875rem;
+  }
 }
 
-[data-theme="dark"] .navbar-links a {
-  color: #cbd5e1;
-}
+/* Very Small Phones */
+@media (max-width: 480px) {
+  .navbar-links {
+    gap: 4px;
+  }
 
-[data-theme="dark"] .navbar-links a:hover {
-  background-color: #334155;
-  color: white;
-}
+  .navbar-links a {
+    padding: 8px;
+    font-size: 12px;
+  }
 
-[data-theme="dark"] .error {
-  background: #7f1d1d;
-  color: #fecaca;
-  border-color: #991b1b;
-}
-
-[data-theme="dark"] .success {
-  background: #064e3b;
-  color: #d1fae5;
-  border-color: #047857;
+  /* Buttons */
+  button, .btn {
+    width: 100%; /* Full width buttons on mobile */
+    margin-bottom: 0.5rem;
+  }
 }
