@@ -1,4 +1,4 @@
-import './App.css';
+import { useState, useEffect } from "react";
 import { Route, Routes } from "react-router";
 
 import Navbar from "./components/Navbar";
@@ -29,9 +29,26 @@ import UpdateAnnouncement from "./pages/UpdateAnnouncement";
 
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) return savedTheme;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  // 2. Apply theme
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
   return (
     <div>
-      <Navbar />
+      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      
       <Routes>
         {/* Public & Auth */}
         <Route path="/" element={<Homepage />} />

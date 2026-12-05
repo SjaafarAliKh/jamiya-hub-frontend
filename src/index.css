@@ -1,69 +1,445 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
+/* ==========================================================================
+   1. ROOT VARIABLES & RESET
+   ========================================================================== */
 :root {
-  font-family: 'Inter', sans-serif;
-  color: #172554;
-  background: #f4f7fc;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  font-weight: 400;
-
-  --navy: #102a56;
+  /* Light Mode Colors */
+  --navy: #0f172a;
   --blue: #2563eb;
   --blue-dark: #1d4ed8;
   --light-blue: #eff6ff;
-  --white: #ffffff;
-  --text: #172554;
   --muted: #64748b;
+  --text: #1e293b;
   --border: #e2e8f0;
-  --background: #f4f7fc;
-  --danger: #dc2626;
-  --success: #15803d;
-  --radius: 12px;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --danger: #ef4444;
+  --success: #10b981;
+  --radius: 10px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: var(--background);
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
 }
 
 a {
   color: var(--blue);
   text-decoration: none;
+  transition: color 0.2s;
 }
 
 a:hover {
   color: var(--blue-dark);
 }
 
-h1, h2, h3, h4, p {
-  margin-top: 0;
+/* ==========================================================================
+   2. LAYOUT
+   ========================================================================== */
+.page-container {
+  width: min(1180px, 92%);
+  margin: 40px auto;
 }
 
-.error {
-  color: var(--danger);
+.page-title {
+  color: var(--navy);
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.page-description {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+/* ==========================================================================
+   3. NAVBAR
+   ========================================================================== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: var(--surface); /* Dynamic */
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+}
+
+.navbar-brand a {
+  color: var(--navy);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-links a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #475569; /* Will be overridden in dark mode */
   font-size: 14px;
-  margin-top: 8px;
+  font-weight: 600;
+  transition: 0.2s ease;
 }
 
-#root {
-  min-height: 100vh;
+.navbar-links a:hover {
+  background: var(--light-blue);
+  color: var(--blue);
+}
+
+.navbar-user {
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--light-blue);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   4. BUTTONS
+   ========================================================================== */
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+button:hover, .btn:hover {
+  background: var(--blue-dark);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--surface); /* Dynamic */
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--light-blue);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+.btn-success {
+  background: var(--success);
+}
+
+.btn-success:hover {
+  background: #059669;
+}
+
+/* ==========================================================================
+   5. FORMS
+   ========================================================================== */
+form {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 7px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface); /* Dynamic */
+  color: var(--text);
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+input[readonly] {
+  background: var(--bg);
+  cursor: not-allowed;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Fix for inputs inside tables */
+td input {
+  width: 85px;
+  margin: 0;
+  padding: 6px 8px;
+}
+
+/* ==========================================================================
+   6. CARDS & GRID
+   ========================================================================== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  background: var(--surface); /* Dynamic */
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.card h2, .card h3 {
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   7. TABLES
+   ========================================================================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface); /* Dynamic */
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+th, td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  color: var(--text); /* Ensures text is visible in both modes */
+}
+
+th {
+  background: var(--light-blue);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   8. ALERTS & MESSAGES
+   ========================================================================== */
+.error {
+  background: #fef2f2;
+  color: var(--danger);
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid #fecaca;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.success {
+  background: #f0fdf4;
+  color: var(--success);
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid #bbf7d0;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   9. HOMEPAGE (HERO SECTION)
+   ========================================================================== */
+.homepage-container {
+  text-align: center;
+}
+
+.hero-section {
+  padding: 5rem 2rem;
+  background: linear-gradient(135deg, var(--light-blue) 0%, var(--surface) 100%); /* Dynamic */
+  border-radius: var(--radius);
+  margin-bottom: 3rem;
+}
+
+.hero-section h1 {
+  font-size: 3rem;
+  color: var(--navy);
+  margin-bottom: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.hero-section p {
+  font-size: 1.25rem;
+  color: var(--muted);
+  max-width: 650px;
+  margin: 0 auto 2.5rem;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.feature-card {
+  background: var(--surface); /* Dynamic */
+  padding: 2rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.feature-card h3 {
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   10. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 850px) {
+  .navbar {
+    flex-direction: column;
+    padding: 1rem;
+    gap: 1rem;
+  }
+  
+  .navbar-links {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    width: 92%;
+    margin: 25px auto;
+  }
+
+  .page-title {
+    font-size: 25px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  th, td {
+    padding: 11px;
+  }
+}
+
+/* ==========================================================================
+   11. DARK MODE OVERRIDES (Placed at the end for specificity)
+   ========================================================================== */
+[data-theme="dark"] {
+  --navy: #f8fafc;
+  --blue: #3b82f6;
+  --blue-dark: #60a5fa;
+  --light-blue: #1e293b;
+  --muted: #94a3b8;
+  --text: #e2e8f0;
+  --border: #334155;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --danger: #f87171;
+  --success: #34d399;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .navbar-links a {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .navbar-links a:hover {
+  background-color: #334155;
+  color: white;
+}
+
+[data-theme="dark"] .error {
+  background: #7f1d1d;
+  color: #fecaca;
+  border-color: #991b1b;
+}
+
+[data-theme="dark"] .success {
+  background: #064e3b;
+  color: #d1fae5;
+  border-color: #047857;
 }
