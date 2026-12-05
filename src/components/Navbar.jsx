@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
@@ -6,8 +5,8 @@ function Navbar() {
   const { user, logout, loading } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate("/sign-in");
   }
 
@@ -32,7 +31,7 @@ function Navbar() {
             <Link to="/memberships">Memberships</Link>
 
             <span className="navbar-user">
-              {user.fullName || user.username}
+              {user?.fullName || user?.username}
             </span>
 
             <button onClick={handleLogout}>
