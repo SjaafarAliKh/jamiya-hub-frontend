@@ -57,11 +57,7 @@ function UpdateMemberShip() {
   const jamiyaName =
     membership.jamiya?.name || "Unknown Jamiya";
 
-  const userName =
-    membership.user?.name ||
-    membership.user?.fullName ||
-    membership.user?.email ||
-    "Unknown User";
+  const userName = membership.user?.fullName || membership.user?.name || "Unknown User";
 
   return (
     <div className="page-container">

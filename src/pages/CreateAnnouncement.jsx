@@ -1,50 +1,76 @@
-import { useState, useEffect } from "react"
-import { useNavigate, useParams } from "react-router"
-import { createAnnouncement } from "../services/AnnouncementService"
-import { getJamiyaById } from "../services/allJamiyaService"
-import { useAuth } from "../context/AuthContext"
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router";
+import { createAnnouncement } from "../services/announcementService";
+import { getJamiyaById } from "../services/allJamiyaService";
+import { useAuth } from "../context/AuthContext";
+
 
 function CreateAnnouncement() {
-  const [formData, setFormData] = useState({
-    title: '',
-    body: ''
-  })
-  const { jamiyaId } = useParams()
-  const { user } = useAuth()
-  const [jamiya, setJamiya] = useState(null)
-  const navigate = useNavigate()
+  const [formData, setFormData] = useState({ title: "", body: "" });
+  const [jamiya, setJamiya] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  async function loadJamiya() {
-    const response = await getJamiyaById(jamiyaId)
-    setJamiya(response)
-  }
+  const { jamiyaId } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
 
   useEffect(() => {
+    async function loadJamiya() {
+      try {
+        const response = await getJamiyaById(jamiyaId)
+        setJamiya(response)
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to load Jamiya.");
+      } finally {
+        setLoading(false);
+      }
+    }
     loadJamiya()
   }, [jamiyaId])
 
   function handleChange(event) {
+    setError("");
     setFormData({ ...formData, [event.target.name]: event.target.value })
   }
 
   async function handleSubmit(event) {
-    event.preventDefault()
-    await createAnnouncement(jamiyaId, formData)
-    navigate(`/jamiyas/${jamiyaId}/announcements`)
+    event.preventDefault();
+
+    if (!formData.title.trim() || !formData.body.trim()) {
+      setError("Title and body cannot be empty.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setError("");
+      await createAnnouncement(jamiyaId, formData)
+      navigate(`/jamiyas/${jamiyaId}/announcements`)
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create announcement.");
+      setSubmitting(false);
+    }
   }
 
-  if (!jamiya) {
-    return <p>Loading...</p>
-  }
+  if (loading) return <p>Loading...</p>;
+  if (!jamiya) return <p>Jamiya not found.</p>;
 
-  if (!user || user._id !== jamiya.organizer._id) {
-    return <p>you are not authorized to create an announcement for this jamiya</p>
+  const organizerId = jamiya.organizer?._id || jamiya.organizer;
+  const isOrganizer = String(user?._id) === String(organizerId);
+
+  if (!isOrganizer) {
+    return <p>Only the organizer can create announcements for this Jamiya.</p>;
   }
 
   return (
-    <div>
+    <div className="page-container">
       <h1>Create Announcement</h1>
-      
+
+      {error && <p style={{ color: "red", fontWeight: "bold" }}>{error}</p>}
+
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="title">Title:</label>
@@ -54,6 +80,7 @@ function CreateAnnouncement() {
             name="title"
             value={formData.title}
             onChange={handleChange}
+            required
           />
         </div>
         <div>
@@ -63,12 +90,15 @@ function CreateAnnouncement() {
             name="body"
             value={formData.body}
             onChange={handleChange}
+            required
           />
         </div>
-        <button type="submit">Create Announcement</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Creating..." : "Create Announcement"}
+        </button>
       </form>
     </div>
-  )
+  );
 }
 
-export default CreateAnnouncement
+export default CreateAnnouncement;
