@@ -11,6 +11,8 @@ function JamiyaDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [actionLoading, setActionLoading] = useState(false);
+
   const [requestLoading, setRequestLoading] = useState(false);
   const [requestMessage, setRequestMessage] = useState("");
   const [requestError, setRequestError] = useState("");
@@ -101,7 +103,8 @@ function JamiyaDetails() {
     );
   }
 
-  const isOrganizer = user && jamiya.organizer && user._id === (jamiya.organizer._id || jamiya.organizer);
+  const organizerId = jamiya.organizer?._id || jamiya.organizer;
+  const isOrganizer = Boolean(user && String(user._id) === String(organizerId));
 
   return (
     <div>
@@ -141,7 +144,8 @@ function JamiyaDetails() {
           </>
         ) : (
           user && jamiya.status === "draft" && (
-            <>{" | "}<button onClick={handleJoinRequest} disabled={actionLoading}>{actionLoading ? "Submitting..." : "Request to Join"}</button></>
+            <>{" | "}<button onClick={handleJoinRequest} disabled={requestLoading}>{requestLoading ? "Submitting..." : "Request to Join"}</button>
+            </>
           )
         )}
       </div>
