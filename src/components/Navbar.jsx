@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 
-function Navbar() {
+function Navbar({ theme, toggleTheme }) {
   const { user, logout, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -10,9 +10,7 @@ function Navbar() {
     navigate("/sign-in");
   }
 
-  if (loading) {
-    return null;
-  }
+  if (loading) return null;
 
   return (
     <nav className="navbar">
@@ -29,14 +27,9 @@ function Navbar() {
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/my-jamiyas">My Jamiyas</Link>
             <Link to="/memberships">Memberships</Link>
+            <span className="navbar-user"> {user?.fullName || user?.username}</span>
 
-            <span className="navbar-user">
-              {user?.fullName || user?.username}
-            </span>
-
-            <button onClick={handleLogout}>
-              Sign Out
-            </button>
+            <button onClick={handleLogout}>Sign Out</button>
           </>
         ) : (
           <>
@@ -44,6 +37,14 @@ function Navbar() {
             <Link to="/sign-up">Sign Up</Link>
           </>
         )}
+
+        <button
+          onClick={toggleTheme}
+          className="btn-secondary"
+          style={{ padding: "8px 12px", fontSize: "18px", background: "transparent", border: "1px solid var(--border)" }}
+        >
+          {theme === "light" ? "🌙" : "☀️"}
+        </button>
       </div>
     </nav>
   );
