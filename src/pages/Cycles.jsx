@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router";
-import { getJamiyaCycles } from "../services/CycleService";
+import { getJamiyaCycles } from "../services/cycleService";
 
 function Cycles() {
   const { jamiyaId } = useParams();
