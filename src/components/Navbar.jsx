@@ -1,29 +1,51 @@
-import { Link } from 'react-router';
-import { useAuth } from '../context/AuthContext';
+
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-  const { logout, user } = useAuth()
+  const { user, logout, loading } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/sign-in");
+  }
+
+  if (loading) {
+    return null;
+  }
 
   return (
-    <nav>
-      <Link to='/'>Homepage</Link>
-      <Link to='/jamiyas'>All Jamiyas</Link>
+    <nav className="navbar">
+      <div className="navbar-brand">
+        <Link to="/">JamiyaHub</Link>
+      </div>
 
-      {user ? (
-        <>
-          <Link to='/dashboard'>Dashboard</Link>
-          <Link to='/my-jamiyas'>My Jamiyas</Link>
-          <Link to='/jamiyas/create'>Create Jamiya</Link>
+      <div className="navbar-links">
+        <Link to="/">Home</Link>
+        <Link to="/jamiyas">All Jamiyas</Link>
 
+        {user ? (
+          <>
+            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/my-jamiyas">My Jamiyas</Link>
+            <Link to="/memberships">Memberships</Link>
 
-          <button onClick={logout}>Sign Out</button>
-        </>
-      ) : (
-        <>
-          <Link to='/sign-up'>Sign Up</Link>
-          <Link to='/sign-in'>Sign In</Link>
-        </>
-      )}
+            <span className="navbar-user">
+              {user.fullName || user.username}
+            </span>
+
+            <button onClick={handleLogout}>
+              Sign Out
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/sign-in">Sign In</Link>
+            <Link to="/sign-up">Sign Up</Link>
+          </>
+        )}
+      </div>
     </nav>
   );
 }

@@ -14,10 +14,7 @@ export async function getMembershipById(MemberShipId) {
 
 // Update a specific membership
 export async function updateMembership(MemberShipId, MemberShipBody) {
-  const response = await api.put(
-    `/memberships/${MemberShipId}`, 
-    MemberShipBody
-  )
+  const response = await api.put(`/memberships/${MemberShipId}`, MemberShipBody)
   return response.data;
 }
 

@@ -1,10 +1,10 @@
 import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
-
 import { getJamiyaById, deleteJamiya } from "../services/allJamiyaService";
-
-import { createJoinRequest } from "../services/JoinRequestService";
+import { createJoinRequest } from "../services/joinRequestService";
 import { useAuth } from "../context/AuthContext";
+
+import api from "../services/api";
 
 function JamiyaDetails() {
   const [jamiya, setJamiya] = useState(null)
@@ -24,7 +24,6 @@ function JamiyaDetails() {
     try {
       setLoading(true);
       setError("");
-
       const response = await getJamiyaById(jamiyaId);
       setJamiya(response);
     } catch (error) {
@@ -50,25 +49,21 @@ function JamiyaDetails() {
     if (!confirmed) return;
 
     try {
+      setActionLoading(true);
       await deleteJamiya(jamiyaId);
       navigate("/jamiyas");
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-        "Failed to delete jamiya."
-      );
+      setRequestError(error.response?.data?.message || "Failed to delete jamiya.");
+      setActionLoading(false);
     }
   }
-
 
   async function handleJoinRequest() {
     try {
       setRequestLoading(true);
       setRequestMessage("");
       setRequestError("");
-
       await createJoinRequest(jamiyaId);
-
       setRequestMessage("Join request submitted successfully.");
     } catch (error) {
       setRequestError(
@@ -76,6 +71,20 @@ function JamiyaDetails() {
       );
     } finally {
       setRequestLoading(false);
+    }
+  }
+
+  async function handleStartJamiya() {
+    if (!window.confirm("Are you sure you want to start this Jamiya? This action cannot be undone.")) return;
+    try {
+      setActionLoading(true);
+      setRequestError("");
+      await api.post(`/cycles/jamiyas/${jamiyaId}/start`);
+      setRequestMessage("Jamiya started successfully! Redirecting...");
+      setTimeout(() => navigate(`/jamiyas/${jamiyaId}/cycles`), 1500);
+    } catch (error) {
+      setRequestError(error.response?.data?.message || "Failed to start Jamiya.");
+      setActionLoading(false);
     }
   }
 
@@ -92,103 +101,53 @@ function JamiyaDetails() {
     );
   }
 
-  const isOrganizer = user &&
-    user._id === jamiya.organizer._id;
+  const isOrganizer = user && jamiya.organizer && user._id === (jamiya.organizer._id || jamiya.organizer);
 
   return (
     <div>
-      <h1>Jamiya Details</h1>
+      <h1>{jamiya.name} Details</h1>
 
-      <p>Description: {jamiya.description}</p>
+      {requestMessage && <p style={{ color: "green", fontWeight: "bold" }}>{requestMessage}</p>}
+      {requestError && <p style={{ color: "red", fontWeight: "bold" }}>{requestError}</p>}
 
-      <p>
-        Contribution Amount: {jamiya.contributionAmount} BHD
-      </p>
+      <p><strong>Description:</strong> {jamiya.description}</p>
+      <p><strong>Contribution Amount:</strong> {jamiya.contributionAmount} BHD</p>
+      <p><strong>Frequency:</strong> {jamiya.frequency}</p>
+      <p><strong>Start Date:</strong> {new Date(jamiya.startDate).toLocaleDateString()}</p>
+      <p><strong>Maximum Members:</strong> {jamiya.maxMembers}</p>
+      <p><strong>Status:</strong> {jamiya.status.toUpperCase()}</p>
+      <p><strong>Organizer:</strong> {jamiya.organizer?.fullName || "Unknown"}</p>
+      <p><strong>Invite Code:</strong> {jamiya.inviteCode}</p>
 
-      <p>Frequency: {jamiya.frequency}</p>
-
-      <p>
-        Start Date:{" "}
-        {new Date(jamiya.startDate).toLocaleDateString()}
-      </p>
-
-      <p>Maximum Members: {jamiya.maxMembers}</p>
-
-      <p>Status: {jamiya.status}</p>
-
-      <p>
-        Organizer: {jamiya.organizer?.fullName}
-      </p>
-
-      <div>
-        <Link to={`/jamiyas/${jamiyaId}/announcements`}>
-          Announcements
-        </Link>
-
+      <div style={{ marginTop: "20px" }}>
+        <Link to={`/jamiyas/${jamiyaId}/announcements`}>Announcements</Link>
         {" | "}
+        <Link to="/memberships">Memberships</Link>
 
-        <Link to="/memberships">
-          Memberships
-        </Link>
+        {jamiya.status !== "draft" && (
+          <>{" | "}<Link to={`/jamiyas/${jamiyaId}/cycles`}>View Cycles</Link></>
+        )}
 
         {isOrganizer ? (
           <>
-            {" | "}
+            {" | "}<Link to={`/jamiyas/${jamiyaId}/edit`}>Edit Jamiya</Link>
+            {" | "}<Link to={`/jamiyas/${jamiyaId}/members`}>Manage Members</Link>
+            {" | "}<button onClick={handleDeleteJamiya} disabled={actionLoading}>Delete Jamiya</button>
 
-            <Link to={`/jamiyas/${jamiyaId}/edit`}>
-              Edit Jamiya
-            </Link>
-
-            {" | "}
-
-            <Link to={`/jamiyas/${jamiyaId}/members`}>
-              Manage Members
-            </Link>
-
-            {" | "}
-
-            <button onClick={handleDeleteJamiya}>
-              Delete Jamiya
-            </button>
+            {/* NEW: Start Jamiya Button for Organizer */}
+            {jamiya.status === "draft" && (
+              <>{" | "}<button onClick={handleStartJamiya} disabled={actionLoading} style={{ backgroundColor: 'green', color: 'white' }}>Start Jamiya</button></>
+            )}
           </>
         ) : (
           user && jamiya.status === "draft" && (
-            <>
-              {" | "}
-
-              <button
-                onClick={handleJoinRequest}
-                disabled={requestLoading}
-              >
-                {requestLoading
-                  ? "Submitting..."
-                  : "Request to Join"}
-              </button>
-            </>
+            <>{" | "}<button onClick={handleJoinRequest} disabled={actionLoading}>{actionLoading ? "Submitting..." : "Request to Join"}</button></>
           )
         )}
-
-        <br />
-        <br />
-
-        <Link to="/jamiyas">
-          Back to All Jamiyas
-        </Link>
-
-        {" | "}
-
-        <Link to="/my-jamiyas">
-          My Jamiyas
-        </Link>
       </div>
 
-      {requestMessage && (
-        <p>{requestMessage}</p>
-      )}
-
-      {requestError && (
-        <p>{requestError}</p>
-      )}
+      <br />
+      <Link to="/jamiyas">← Back to All Jamiyas</Link>
     </div>
   );
 }

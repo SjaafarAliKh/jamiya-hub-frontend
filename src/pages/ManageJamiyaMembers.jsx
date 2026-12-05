@@ -9,13 +9,13 @@ import {
   getJamiyaMemberships,
   updateMembership,
   deleteMembership
-} from "../services/MemberShipService";
+} from "../services/membershipService";
 
 import {
   getJamiyaJoinRequests,
   approveJoinRequest,
   rejectJoinRequest
-} from "../services/JoinRequestService";
+} from "../services/joinRequestService";
 
 function ManageJamiyaMembers() {
   const [jamiya, setJamiya] = useState(null);

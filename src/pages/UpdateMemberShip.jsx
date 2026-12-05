@@ -1,68 +1,107 @@
+
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
-import { getMembershipById, updateMembership  } from "../services/MemberShipService";
+import {
+  getMembershipById,
+  updateMembership
+} from "../services/membershipService";
 
 function UpdateMemberShip() {
-    const [users, setUsers] = useState(null)
-  const [jamiyas, setJamiyas] = useState(null)
-  const [formData, setFormData] = useState({
-    jamiya: '',
-    user: '',
-    payoutPosition: ''
-  })
-  const navigate = useNavigate()
+  const [membership, setMembership] = useState(null);
+  const [payoutPosition, setPayoutPosition] = useState("");
+
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
   const { membershipId } = useParams();
 
-  async function loadMembership() {
-    const response = await getMembershipById(membershipId);
-    console.log(response)
-    setFormData(response);
-}
-useEffect(() => {
+  useEffect(() => {
+    async function loadMembership() {
+      try {
+        const response = await getMembershipById(membershipId);
+
+        setMembership(response);
+        setPayoutPosition(response.payoutPosition ?? "");
+      } catch (err) {
+        setError("Failed to load membership.");
+      }
+    }
+
     loadMembership();
-}, []);
+  }, [membershipId]);
 
-function handleChange(event) {
-    setFormData({ ...formData, [event.target.name]: event.target.value });
-}
-async function handleSubmit(event) {
-    event.preventDefault();
-
-    const response = await updateMembership(membershipId, formData);
-    navigate("/memberships");
+  function handleChange(event) {
+    setPayoutPosition(event.target.value);
   }
 
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    try {
+      await updateMembership(membershipId, {
+        payoutPosition:
+          payoutPosition === "" ? null : Number(payoutPosition)
+      });
+
+      navigate("/memberships");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Failed to update membership."
+      );
+    }
+  }
+
+  if (error) return <p>{error}</p>;
+  if (!membership) return <p>Loading membership...</p>;
+
+  const jamiyaName =
+    membership.jamiya?.name || "Unknown Jamiya";
+
+  const userName =
+    membership.user?.name ||
+    membership.user?.fullName ||
+    membership.user?.email ||
+    "Unknown User";
+
   return (
-    <div>
+    <div className="page-container">
+      <h1>Edit Membership</h1>
+
       <form onSubmit={handleSubmit}>
         <label htmlFor="jamiya">Jamiya:</label>
         <input
           type="text"
           id="jamiya"
-          name="jamiya"
-          value={formData.jamiya}
-          onChange={handleChange}
+          value={jamiyaName}
+          readOnly
         />
+
         <label htmlFor="user">User:</label>
         <input
           type="text"
           id="user"
-          name="user"
-          value={formData.user}
-          onChange={handleChange}
+          value={userName}
+          readOnly
         />
-        <label htmlFor="payoutPosition">Payout Position:</label>
+
+        <label htmlFor="payoutPosition">
+          Payout Position:
+        </label>
         <input
-          type="text"
+          type="number"
           id="payoutPosition"
           name="payoutPosition"
-          value={formData.payoutPosition}
+          min="1"
+          value={payoutPosition}
           onChange={handleChange}
         />
-        <button type="submit">Update Membership</button>
+
+        <button type="submit">
+          Update Membership
+        </button>
       </form>
     </div>
-  )
+  );
 }
 
-export default UpdateMemberShip
+export default UpdateMemberShip;
