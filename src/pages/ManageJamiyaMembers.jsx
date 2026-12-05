@@ -1,6 +1,5 @@
-
 import { useParams, Link } from "react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -26,6 +25,7 @@ function ManageJamiyaMembers() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   const { jamiyaId } = useParams();
   const { user } = useAuth();
@@ -58,46 +58,47 @@ function ManageJamiyaMembers() {
     setJoinRequests(response);
   }
 
-  // Load all page data
-  async function loadPageData() {
+  // Load all page data safely (without Promise.all crash risk)
+  const loadPageData = useCallback(async (showLoader = true) => {
     try {
-      setLoading(true);
+      if (showLoader) setLoading(true);
       setError("");
+      setMessage("");
 
-      await Promise.all([
-        loadJamiya(),
-        loadMemberships(),
-        loadJoinRequests()
-      ]);
+      await loadJamiya();
+
+      try { await loadMemberships(); } catch (e) { console.error("Memberships failed", e); }
+      try { await loadJoinRequests(); } catch (e) { console.error("Join requests failed", e); }
 
     } catch (error) {
       setError(
         error.response?.data?.message || "Failed to load Jamiya members."
       );
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
-  }
+  }, [jamiyaId]);
 
   useEffect(() => {
     loadPageData();
-  }, [jamiyaId]);
+  }, [loadPageData]);
+
 
   // Approve a join request
   async function handleApprove(requestId) {
     try {
       setActionLoading(true);
       setError("");
+      setMessage("");
 
       await approveJoinRequest(jamiyaId, requestId);
+      
+      await loadPageData(false); // Silent refresh
+      setMessage("Join request approved successfully.");
 
-      await loadMemberships();
-      await loadJoinRequests();
 
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to approve join request."
-      );
+      setError(error.response?.data?.message || "Failed to approve join request.");
     } finally {
       setActionLoading(false);
     }
@@ -108,15 +109,15 @@ function ManageJamiyaMembers() {
     try {
       setActionLoading(true);
       setError("");
+      setMessage("");
 
       await rejectJoinRequest(jamiyaId, requestId);
+      setMessage("Join request rejected.");
 
       await loadJoinRequests();
 
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to reject join request."
-      );
+      setError(error.response?.data?.message || "Failed to reject join request.");
     } finally {
       setActionLoading(false);
     }
@@ -134,17 +135,15 @@ function ManageJamiyaMembers() {
 
       setActionLoading(true);
       setError("");
+      setMessage("");
 
-      await updateMembership(membershipId, {
-        payoutPosition: payoutPosition
-      });
+      await updateMembership(membershipId, { payoutPosition });
+      setMessage("Payout position updated.");
 
       await loadMemberships();
 
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to update payout position."
-      );
+      setError(error.response?.data?.message || "Failed to update payout position.");
     } finally {
       setActionLoading(false);
     }
@@ -153,29 +152,26 @@ function ManageJamiyaMembers() {
 
   // Deactivate a member
   async function handleDeactivate(membershipId) {
-    const confirmed = window.confirm(
-      "Are you sure you want to deactivate this member?"
-    );
+    const confirmed = window.confirm("Are you sure you want to deactivate this member?");
 
     if (!confirmed) return;
 
     try {
       setActionLoading(true);
       setError("");
+      setMessage("");
 
       await deleteMembership(membershipId);
+      setMessage("Member deactivated.");
 
       await loadMemberships();
 
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to deactivate member."
-      );
+      setError(error.response?.data?.message || "Failed to deactivate member.");
     } finally {
       setActionLoading(false);
     }
   }
-
 
   // Reactivate an inactive member
   async function handleActivate(membershipId) {
@@ -189,65 +185,61 @@ function ManageJamiyaMembers() {
     try {
       setActionLoading(true);
       setError("");
+      setMessage("");
 
       await updateMembership(membershipId, {
         status: "active",
         payoutPosition: payoutPosition
       });
+      setMessage("Member reactivated.");
 
       await loadMemberships();
 
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to activate member."
-      );
+      setError(error.response?.data?.message || "Failed to activate member.");
     } finally {
       setActionLoading(false);
     }
   }
 
-  if (loading) {
-    return <p>Loading Jamiya members...</p>;
-  }
+  if (loading) return <p>Loading Jamiya members...</p>;
 
-  if (error && !jamiya) {
-    return <p>{error}</p>;
-  }
+  if (error && !jamiya) return <p>{error}</p>;
 
-  if (!jamiya) {
-    return <p>Jamiya not found.</p>;
-  }
+  if (!jamiya) return <p>Jamiya not found.</p>;
 
-  const isOrganizer =
-    user && jamiya.organizer._id === user._id;
+  // Safely compare IDs
+  const organizerId = jamiya.organizer?._id || jamiya.organizer;
+  const isOrganizer = String(user?._id) === String(organizerId);
 
   if (!isOrganizer) {
     return <p>Only the organizer can manage Jamiya members.</p>;
   }
 
-  const pendingRequests = joinRequests.filter(
-    (request) => request.status === "pending"
-  );
+  const pendingRequests = joinRequests.filter((request) => request.status === "pending");
 
   return (
-    <div>
+    <div className="page-container">
       <h1>Manage Jamiya Members</h1>
 
       <h2>{jamiya.name}</h2>
 
       <p>Status: {jamiya.status}</p>
       <p>Maximum Members: {jamiya.maxMembers}</p>
-      <p>Current Members: {memberships.filter(
-        (membership) => membership.status === "active"
-      ).length}</p>
+
+      <p>
+        Current Members: {" "}
+        {memberships.filter((membership) => membership.status === "active").length}
+      </p>
 
       {jamiya.status !== "draft" && (
-        <p>
+        <p style={{ color: "orange", fontWeight: "bold" }}>
           Membership management is locked because this Jamiya has started.
         </p>
       )}
 
-      {error && <p>{error}</p>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {message && <p style={{ color: "green" }}>{message}</p>}
 
 
       <hr />
@@ -257,7 +249,7 @@ function ManageJamiyaMembers() {
         <h2>Jamiya Members</h2>
 
         {memberships.length > 0 ? (
-          <table>
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -272,28 +264,28 @@ function ManageJamiyaMembers() {
             <tbody>
               {memberships.map((membership) => (
                 <tr key={membership._id}>
-                  <td>{membership.user.fullName}</td>
-                  <td>{membership.user.username}</td>
+                  <td>{membership.user?.fullName || "Unknown"}</td>
+                  <td>{membership.user?.username || "Unknown"}</td>
                   <td>{membership.role}</td>
 
                   <td>
-                    {jamiya.status === "draft" &&
-                      membership.role !== "organizer" ? (
-                      <input
-                        type="number"
-                        min="1"
-                        value={payoutPositions[membership._id] ?? ""}
-                        onChange={(event) =>
-                          setPayoutPositions({
-                            ...payoutPositions,
-                            [membership._id]: event.target.value
-                          })
-                        }
-                        disabled={actionLoading}
-                      />
-                    ) : (
-                      membership.payoutPosition || "Not assigned"
-                    )}
+                    {jamiya.status === "draft" && membership.role !== "organizer" ?
+                      (
+                        <input
+                          type="number"
+                          min="1"
+                          value={payoutPositions[membership._id] ?? ""}
+                          onChange={(event) =>
+                            setPayoutPositions({
+                              ...payoutPositions,
+                              [membership._id]: event.target.value
+                            })
+                          }
+                          disabled={actionLoading}
+                        />
+                      ) : (
+                        membership.payoutPosition || "Not assigned"
+                      )}
                   </td>
 
                   <td>{membership.status}</td>
@@ -305,18 +297,14 @@ function ManageJamiyaMembers() {
                           {membership.status === "active" ? (
                             <>
                               <button
-                                onClick={() =>
-                                  handleUpdatePosition(membership._id)
-                                }
+                                onClick={() => handleUpdatePosition(membership._id)}
                                 disabled={actionLoading}
                               >
                                 Save Position
                               </button>
 
                               <button
-                                onClick={() =>
-                                  handleDeactivate(membership._id)
-                                }
+                                onClick={() => handleDeactivate(membership._id)}
                                 disabled={actionLoading}
                               >
                                 Deactivate
@@ -324,9 +312,7 @@ function ManageJamiyaMembers() {
                             </>
                           ) : (
                             <button
-                              onClick={() =>
-                                handleActivate(membership._id)
-                              }
+                              onClick={() => handleActivate(membership._id)}
                               disabled={actionLoading}
                             >
                               Activate
@@ -350,11 +336,10 @@ function ManageJamiyaMembers() {
       {/* Join Requests */}
       <section>
         <h2>Join Requests</h2>
-
         <p>Pending Requests: {pendingRequests.length}</p>
 
         {pendingRequests.length > 0 ? (
-          <table>
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -367,11 +352,10 @@ function ManageJamiyaMembers() {
             <tbody>
               {pendingRequests.map((request) => (
                 <tr key={request._id}>
-                  <td>{request.user.fullName}</td>
-                  <td>{request.user.username}</td>
+                  <td>{request.user?.fullName || "Unknown"}</td>
+                  <td>{request.user?.username || "Unknown"}</td>
                   <td>
-                    {new Date(request.createdAt).toLocaleDateString()}
-                  </td>
+                    {new Date(request.createdAt).toLocaleDateString()}</td>
                   <td>
                     <button
                       onClick={() => handleApprove(request._id)}
