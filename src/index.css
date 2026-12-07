@@ -519,3 +519,141 @@ tr:hover td {
     margin-bottom: 0.5rem;
   }
 }
+
+/* ==========================================================================
+   12. PAGES STYLING (Lists, Details, Forms)
+   ========================================================================== */
+
+/* Page Headers */
+h1 {
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+
+/* Jamiya Cards in AllJamiyas & MyJamiyas */
+.jamiya-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.jamiya-card {
+  background: var(--surface);
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.jamiya-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue);
+}
+
+.jamiya-card h2 {
+  color: var(--navy);
+  margin-bottom: 10px;
+  font-size: 1.25rem;
+}
+
+.jamiya-card p {
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.jamiya-card .status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.status-draft { background: #fef3c7; color: #d97706; }
+.status-active { background: #d1fae5; color: #059669; }
+.status-completed { background: #e2e8f0; color: #475569; }
+
+[data-theme="dark"] .status-draft { background: rgba(217, 119, 6, 0.2); color: #fcd34d; }
+[data-theme="dark"] .status-active { background: rgba(5, 150, 105, 0.2); color: #6ee7b7; }
+[data-theme="dark"] .status-completed { background: rgba(71, 85, 105, 0.3); color: #94a3b8; }
+
+.jamiya-card a {
+  display: inline-block;
+  margin-top: 15px;
+  font-weight: 600;
+}
+
+/* Details Page */
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  background: var(--surface);
+  padding: 30px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 30px;
+}
+
+.details-item {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 15px;
+}
+
+.details-item strong {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+.details-item span {
+  color: var(--navy);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Action Links (for Details page) */
+.action-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--surface);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+/* Announcements */
+.announcement-card {
+  background: var(--surface);
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.announcement-card h2 {
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+.announcement-card p {
+  color: var(--text);
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
