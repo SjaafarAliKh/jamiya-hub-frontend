@@ -107,51 +107,95 @@ function JamiyaDetails() {
   const isOrganizer = Boolean(user && String(user._id) === String(organizerId));
 
   return (
-    <div>
+    <div className="page-container">
       <h1>{jamiya.name} Details</h1>
 
-      {requestMessage && <p style={{ color: "green", fontWeight: "bold" }}>{requestMessage}</p>}
-      {requestError && <p style={{ color: "red", fontWeight: "bold" }}>{requestError}</p>}
+      {requestMessage && <p style={{ color: "var(--success)", fontWeight: "bold", marginBottom: "15px" }}>{requestMessage}</p>}
+      {requestError && <p style={{ color: "var(--danger)", fontWeight: "bold", marginBottom: "15px" }}>{requestError}</p>}
 
-      <p><strong>Description:</strong> {jamiya.description}</p>
-      <p><strong>Contribution Amount:</strong> {jamiya.contributionAmount} BHD</p>
-      <p><strong>Frequency:</strong> {jamiya.frequency}</p>
-      <p><strong>Start Date:</strong> {new Date(jamiya.startDate).toLocaleDateString()}</p>
-      <p><strong>Maximum Members:</strong> {jamiya.maxMembers}</p>
-      <p><strong>Status:</strong> {jamiya.status.toUpperCase()}</p>
-      <p><strong>Organizer:</strong> {jamiya.organizer?.fullName || "Unknown"}</p>
-      <p><strong>Invite Code:</strong> {jamiya.inviteCode}</p>
+      {/* Use the details-grid class for a clean card layout */}
+      <div className="details-grid">
+        <div className="details-item">
+          <strong>Description</strong>
+          <span>{jamiya.description || "No description provided."}</span>
+        </div>
+        <div className="details-item">
+          <strong>Contribution Amount</strong>
+          <span>{jamiya.contributionAmount} BHD</span>
+        </div>
+        <div className="details-item">
+          <strong>Frequency</strong>
+          <span>{jamiya.frequency}</span>
+        </div>
+        <div className="details-item">
+          <strong>Start Date</strong>
+          <span>{new Date(jamiya.startDate).toLocaleDateString()}</span>
+        </div>
+        <div className="details-item">
+          <strong>Maximum Members</strong>
+          <span>{jamiya.maxMembers}</span>
+        </div>
+        <div className="details-item">
+          <strong>Status</strong>
+          <span className={`status-badge status-${jamiya.status}`}>
+            {jamiya.status.toUpperCase()}
+          </span>
+        </div>
+        <div className="details-item">
+          <strong>Organizer</strong>
+          <span>{jamiya.organizer?.fullName || "Unknown"}</span>
+        </div>
+        <div className="details-item">
+          <strong>Invite Code</strong>
+          <span style={{ fontFamily: "monospace", letterSpacing: "1px" }}>{jamiya.inviteCode}</span>
+        </div>
+      </div>
 
-      <div style={{ marginTop: "20px" }}>
-        <Link to={`/jamiyas/${jamiyaId}/announcements`}>Announcements</Link>
-        {" | "}
-        <Link to="/memberships">Memberships</Link>
+      {/* Action links styled as buttons/badges */}
+      <div className="action-links">
+        <Link to={`/jamiyas/${jamiyaId}/announcements`} className="btn-secondary" style={{ textDecoration: 'none' }}>
+          Announcements
+        </Link>
+        <Link to="/memberships" className="btn-secondary" style={{ textDecoration: 'none' }}>
+          Memberships
+        </Link>
 
         {jamiya.status !== "draft" && (
-          <>{" | "}<Link to={`/jamiyas/${jamiyaId}/cycles`}>View Cycles</Link></>
+          <Link to={`/jamiyas/${jamiyaId}/cycles`} className="btn-secondary" style={{ textDecoration: 'none' }}>
+            View Cycles
+          </Link>
         )}
 
         {isOrganizer ? (
           <>
-            {" | "}<Link to={`/jamiyas/${jamiyaId}/edit`}>Edit Jamiya</Link>
-            {" | "}<Link to={`/jamiyas/${jamiyaId}/members`}>Manage Members</Link>
-            {" | "}<button onClick={handleDeleteJamiya} disabled={actionLoading}>Delete Jamiya</button>
+            <Link to={`/jamiyas/${jamiyaId}/edit`} className="btn-secondary" style={{ textDecoration: 'none' }}>
+              Edit Jamiya
+            </Link>
+            <Link to={`/jamiyas/${jamiyaId}/members`} className="btn-secondary" style={{ textDecoration: 'none' }}>
+              Manage Members
+            </Link>
+            <button onClick={handleDeleteJamiya} disabled={actionLoading} className="btn-danger">
+              Delete Jamiya
+            </button>
 
-            {/* NEW: Start Jamiya Button for Organizer */}
             {jamiya.status === "draft" && (
-              <>{" | "}<button onClick={handleStartJamiya} disabled={actionLoading} style={{ backgroundColor: 'green', color: 'white' }}>Start Jamiya</button></>
+              <button onClick={handleStartJamiya} disabled={actionLoading} className="btn-success">
+                Start Jamiya
+              </button>
             )}
           </>
         ) : (
           user && jamiya.status === "draft" && (
-            <>{" | "}<button onClick={handleJoinRequest} disabled={requestLoading}>{requestLoading ? "Submitting..." : "Request to Join"}</button>
-            </>
+            <button onClick={handleJoinRequest} disabled={requestLoading} className="btn-success">
+              {requestLoading ? "Submitting..." : "Request to Join"}
+            </button>
           )
         )}
       </div>
 
-      <br />
-      <Link to="/jamiyas">← Back to All Jamiyas</Link>
+      <div style={{ marginTop: "30px" }}>
+        <Link to="/jamiyas" style={{ fontWeight: "600" }}>← Back to All Jamiyas</Link>
+      </div>
     </div>
   );
 }
